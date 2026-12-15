@@ -230,6 +230,7 @@ class TestFiles:
             ),
             ("AGENTS.md", "# No import\n", "AGENTS.md does not import"),
             (".gitignore", "", ".gitignore lacks"),
+            (".gitattributes", "", ".gitattributes lacks"),
             (
                 "tox.toml",
                 "",

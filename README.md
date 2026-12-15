@@ -12,6 +12,7 @@ Shared development standards and tooling config. Read [STANDARDS.md](STANDARDS.m
 | `templates/CLAUDE.md` | One-line shim importing `AGENTS.md` for Claude Code | Created if missing |
 | `templates/.github/workflows/ci.yml` | Runs `tox` on push and PR without the `minimum` environment, and in full weekly | Replaced on every run, plus any services the repo declares in `[tool.dev-standards.ci]` |
 | `templates/.gitignore` | Caches, environments, coverage output, secrets files | Merged |
+| `templates/.gitattributes` | Marks graphify's `graphify-out/` as generated, so GitHub's language bar ignores it | Merged |
 | `templates/CHANGELOG.md` | Empty Keep a Changelog file | Created if missing |
 | `renovate/default.json` | Shared Renovate preset: security fixes and a weekly `uv.lock` refresh merge themselves once CI passes | Extended by reference |
 | `templates/renovate.json` | Extends the shared Renovate preset | Created if missing; repo rules kept |

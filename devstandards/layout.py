@@ -28,7 +28,11 @@ MANAGED_FILES = (CI_WORKFLOW,)
 # renovate.json extends the shared preset; a repo may add its own rules there.
 RENOVATE_FILE = "renovate.json"
 SEEDED_FILES = ("CHANGELOG.md", RENOVATE_FILE)
-GITIGNORE_FILE = ".gitignore"  # merged line by line
+GITIGNORE_FILE = ".gitignore"
+GITATTRIBUTES_FILE = ".gitattributes"
+# Merged line by line: the repo's own lines stay, and missing template lines
+# are appended.
+LINE_MERGED_FILES = (GITIGNORE_FILE, GITATTRIBUTES_FILE)
 AGENTS_FILE = "AGENTS.md"  # canonical agent instructions
 CLAUDE_FILE = "CLAUDE.md"  # thin shim importing AGENTS.md
 AGENTS_IMPORT = "@AGENTS.md"

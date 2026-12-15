@@ -1,0 +1,3 @@
+# graphify writes its graph as large HTML and JSON files. Marking them generated
+# keeps them out of GitHub's language statistics, so a Python repo stays Python.
+graphify-out/** linguist-generated=true
