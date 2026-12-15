@@ -25,7 +25,9 @@ COPIED_FILES = ("tox.toml", ".pre-commit-config.yaml")
 CI_WORKFLOW = ".github/workflows/ci.yml"
 MANAGED_FILES = (CI_WORKFLOW,)
 # Created when missing and never overwritten, because they hold repo content.
-SEEDED_FILES = ("CHANGELOG.md",)
+# renovate.json extends the shared preset; a repo may add its own rules there.
+RENOVATE_FILE = "renovate.json"
+SEEDED_FILES = ("CHANGELOG.md", RENOVATE_FILE)
 GITIGNORE_FILE = ".gitignore"  # merged line by line
 AGENTS_FILE = "AGENTS.md"  # canonical agent instructions
 CLAUDE_FILE = "CLAUDE.md"  # thin shim importing AGENTS.md

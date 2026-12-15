@@ -289,6 +289,15 @@ class TestApplyTemplates:
         apply_templates(setuptools_repo, CHECKOUT, force=True)
         assert read(setuptools_repo / "tox.toml") != "mine"
 
+    def test_renovate_config_keeps_repo_rules(self, new_repo: Path) -> None:
+        own = (
+            '{"extends": ["github>markjamie/dev-standards//renovate/default"]'
+            ', "labels": ["deps"]}\n'
+        )
+        (new_repo / "renovate.json").write_text(own, encoding="utf-8")
+        apply_templates(new_repo, CHECKOUT, force=True)
+        assert read(new_repo / "renovate.json") == own
+
     def test_changelog_is_never_overwritten(self, new_repo: Path) -> None:
         (new_repo / "CHANGELOG.md").write_text("# History\n", encoding="utf-8")
         apply_templates(new_repo, CHECKOUT, force=True)

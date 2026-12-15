@@ -1,0 +1,39 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for Python repos that follow dev-standards. Keeps uv.lock current so the pip-audit tox environment stays green.",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/London",
+  "platformAutomerge": false,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Fix known vulnerabilities as soon as a fixed version exists, and merge once CI passes.",
+    "automerge": true,
+    "labels": ["security"]
+  },
+  "lockFileMaintenance": {
+    "description": "Refresh every pinned version in uv.lock, transitive ones included, before the Monday CI audit runs.",
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["* 0-5 * * 0"]
+  },
+  "packageRules": [
+    {
+      "description": "Keep the floors in pyproject.toml: they are what the minimum tox environment tests. Only uv.lock moves.",
+      "matchManagers": ["pep621"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "description": "Batch routine updates into one weekly PR that merges itself once CI passes.",
+      "matchManagers": ["pep621"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Python dependencies (non-major)",
+      "schedule": ["* 0-5 * * 0"],
+      "automerge": true
+    },
+    {
+      "description": "The CI workflow is owned by the dev-standards template and replaced by bootstrap.py, so it is updated there, not per repo.",
+      "matchManagers": ["github-actions"],
+      "enabled": false
+    }
+  ]
+}

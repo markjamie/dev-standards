@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>markjamie/dev-standards//renovate/default"],
+  "packageRules": [
+    {
+      "description": "This repo owns the CI workflow template, so keep its actions current here.",
+      "matchManagers": ["github-actions"],
+      "enabled": true
+    }
+  ]
+}
