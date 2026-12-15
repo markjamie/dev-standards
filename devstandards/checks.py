@@ -11,13 +11,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from devstandards import dependency_groups, gitignore, ruff_config
+from devstandards import dependency_groups, line_merge, ruff_config
 from devstandards.layout import (
     AGENTS_FILE,
     AGENTS_IMPORT,
     CLAUDE_FILE,
     COPIED_FILES,
-    GITIGNORE_FILE,
+    LINE_MERGED_FILES,
     MANAGED_FILES,
     PYPROJECT_TEMPLATE,
     PYTHON_VERSION_FILE,
@@ -329,11 +329,12 @@ def check_seeded_files(state: RepoState) -> Iterator[str]:
             yield f"{name} is missing"
 
 
-def check_gitignore(state: RepoState) -> Iterator[str]:
-    """Report template ignore patterns missing from .gitignore."""
-    missing = gitignore.missing_entries(state.root)
-    if missing:
-        yield f"{GITIGNORE_FILE} lacks {' '.join(missing)}"
+def check_line_merged_files(state: RepoState) -> Iterator[str]:
+    """Report template rules missing from .gitignore and .gitattributes."""
+    for name in LINE_MERGED_FILES:
+        missing = line_merge.missing_entries(state.root, name)
+        if missing:
+            yield f"{name} lacks {' '.join(missing)}"
 
 
 def check_agent_files(state: RepoState) -> Iterator[str]:
@@ -374,7 +375,7 @@ CHECKS: tuple[Check, ...] = (
     check_tox_config,
     check_template_files,
     check_seeded_files,
-    check_gitignore,
+    check_line_merged_files,
     check_agent_files,
     check_python_version_file,
 )

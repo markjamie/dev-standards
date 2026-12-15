@@ -167,6 +167,7 @@ A task is complete when:
 ## Security
 - Never commit secrets (API keys, passwords, tokens, credentials). Load them from the environment or a secrets manager, and keep any local `.env` files in `.gitignore`. Do not log sensitive data.
 - Keep generated files, caches, virtual environments and runtime data out of Git. Every repo has a `.gitignore` (the template covers the common cases).
+- Generated files that must stay committed, such as graphify's `graphify-out/`, are marked `linguist-generated` in `.gitattributes` (the template does this for graphify), so GitHub's language statistics describe the code, not the output.
 - Audit dependencies for known vulnerabilities with `pip-audit`. Add it to the `lint` dependency group and run it as a `tox` environment, so CI fails on any known vulnerability.
 - Check licences with `pip-licenses`, also in the `lint` group and run as a `tox` environment. It fails on GPL-family licences, so any exception is a deliberate, recorded decision.
 - Also run the audit on a weekly schedule in CI (the CI workflow's `schedule` trigger runs the full `tox`, the `minimum` environment included), so new vulnerabilities are caught even when the code has not changed.

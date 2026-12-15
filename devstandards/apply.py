@@ -12,13 +12,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from devstandards import dependency_groups, gitignore, ruff_config
+from devstandards import dependency_groups, line_merge, ruff_config
 from devstandards.errors import BootstrapError
 from devstandards.layout import (
     AGENTS_FILE,
     AGENTS_IMPORT,
     CLAUDE_FILE,
     COPIED_FILES,
+    LINE_MERGED_FILES,
     MANAGED_FILES,
     PYPROJECT_FILE,
     PYPROJECT_TEMPLATE,
@@ -297,7 +298,8 @@ def apply_templates(root: Path, checkout: str, *, force: bool) -> None:
         )
     for name in SEEDED_FILES:
         copy_template(root, name, checkout, package, overwrite=False)
-    gitignore.merge(root)
+    for name in LINE_MERGED_FILES:
+        line_merge.merge(root, name)
     ensure_import(
         root, AGENTS_FILE, STANDARDS_IMPORT.format(path=checkout), checkout
     )
