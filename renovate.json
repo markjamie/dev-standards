@@ -3,9 +3,10 @@
   "extends": ["github>markjamie/dev-standards//renovate/default"],
   "packageRules": [
     {
-      "description": "This repo owns the CI workflow template, so keep its actions current here.",
+      "description": "This repo owns the CI workflow template, so keep its actions current here and merge them once CI passes.",
       "matchManagers": ["github-actions"],
-      "enabled": true
+      "enabled": true,
+      "automerge": true
     }
   ]
 }
