@@ -170,6 +170,7 @@ A task is complete when:
 - Audit dependencies for known vulnerabilities with `pip-audit`. Add it to the `lint` dependency group and run it as a `tox` environment, so CI fails on any known vulnerability.
 - Check licences with `pip-licenses`, also in the `lint` group and run as a `tox` environment. It fails on GPL-family licences, so any exception is a deliberate, recorded decision.
 - Also run the audit on a weekly schedule in CI (the CI workflow's `schedule` trigger runs the full `tox`, the `minimum` environment included), so new vulnerabilities are caught even when the code has not changed.
+- Keep dependencies current with Renovate. Every repo has a `renovate.json` extending the shared preset (`github>markjamie/dev-standards//renovate/default`), and the Renovate GitHub app installed. The preset raises vulnerability fixes as soon as a fixed version exists and refreshes `uv.lock` weekly before the Monday audit; both merge themselves once CI passes. Major updates wait for review. Add repo-specific rules to the repo's own `renovate.json`, not the preset.
 - Triage audit failures rather than ignoring them: upgrade the dependency, or if no fix exists, suppress that specific advisory with a comment giving the reason and a review date.
 
 ## Documentation and versioning

@@ -38,6 +38,7 @@ def test_unbootstrapped_repo_reports_everything(new_repo: Path) -> None:
     assert "pyproject.toml lacks [tool.ruff]" in found
     assert "tox.toml is missing" in found
     assert "CHANGELOG.md is missing" in found
+    assert "renovate.json is missing" in found
     assert "CLAUDE.md is missing" in found
     assert f"AGENTS.md does not import @{CHECKOUT}/STANDARDS.md" in found
 

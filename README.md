@@ -13,6 +13,8 @@ Shared development standards and tooling config. Read [STANDARDS.md](STANDARDS.m
 | `templates/.github/workflows/ci.yml` | Runs `tox` on push and PR without the `minimum` environment, and in full weekly | Replaced on every run, plus any services the repo declares in `[tool.dev-standards.ci]` |
 | `templates/.gitignore` | Caches, environments, coverage output, secrets files | Merged |
 | `templates/CHANGELOG.md` | Empty Keep a Changelog file | Created if missing |
+| `renovate/default.json` | Shared Renovate preset: security fixes and a weekly `uv.lock` refresh merge themselves once CI passes | Extended by reference |
+| `templates/renovate.json` | Extends the shared Renovate preset | Created if missing; repo rules kept |
 | `bootstrap.py` and `devstandards/` | Apply all of the above, then report what still differs | Run once; `--check` any time |
 
 ## Adopt in a repo
@@ -24,6 +26,9 @@ git submodule add https://github.com/markjamie/dev-standards .dev-standards
 python .dev-standards/bootstrap.py
 tox
 ```
+
+Install the [Renovate GitHub app](https://github.com/apps/renovate) on the repo once, so the
+`renovate.json` that `bootstrap.py` writes takes effect.
 
 `bootstrap.py` ends with an `ACTION NEEDED` list of every gap it found. Fix each one,
 then confirm with `python .dev-standards/bootstrap.py --check`, which changes nothing

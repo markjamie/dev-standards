@@ -1,11 +1,12 @@
 """Guard template settings that would otherwise pass without checking."""
 
+import json
 import tomllib
 from typing import Any
 
 import pytest
 
-from devstandards.layout import TEMPLATES_DIR
+from devstandards.layout import RENOVATE_FILE, STANDARDS_DIR, TEMPLATES_DIR
 
 LOCK_RUNNER = "uv-venv-lock-runner"
 
@@ -75,3 +76,14 @@ def test_no_env_replaces_the_coverage_setting(tox: dict[str, Any]) -> None:
     # An environment's own set_env replaces env_run_base's instead of merging.
     for name, settings in tox["env"].items():
         assert "set_env" not in settings, name
+
+
+def test_renovate_template_extends_the_shared_preset() -> None:
+    # A typo in the preset path makes Renovate fail in every repo at once.
+    prefix = "github>markjamie/dev-standards//"
+    template = json.loads(
+        (TEMPLATES_DIR / RENOVATE_FILE).read_text(encoding="utf-8")
+    )
+    (preset,) = template["extends"]
+    assert preset.startswith(prefix)
+    assert (STANDARDS_DIR / f"{preset.removeprefix(prefix)}.json").is_file()
