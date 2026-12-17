@@ -14,7 +14,10 @@ Mechanical rules (formatting, linting, typing) are enforced by tooling; this fil
 - Read the existing code before changing it, and follow the repo's structure, public interfaces and conventions. Raise any conflict with this file rather than silently picking one.
 - Make small, reviewable changes. Preserve behaviour unless asked to change it. Do not refactor speculatively or touch unrelated code.
 - Do not add dependencies without asking first. Prefer the standard library.
-- Run focused checks (one test module, `ruff`, `pyright`) while developing, and the full `tox` before declaring any task done. Fix failures rather than reporting them.
+- Check changes in two stages, because a full `tox` run repeats the whole suite on every supported Python and takes minutes:
+  - **While making a change**, run only focused checks on what you touched, and nothing else: `uv run pytest tests/test_<module>.py` (narrow further with `-k <name>`), `uv run ruff check <files>` and `uv run pyright <files>`. Do not run `tox`, or the whole test suite, after each edit or to check one test.
+  - **Once the change is complete**, before committing, opening a pull request or reporting the task as done, run the full `tox` once. If it fails, fix the failure with focused checks, then run the full `tox` once more.
+  - Fix failures rather than reporting them.
 - Never weaken lint, pyright, coverage or docstring settings, skip or remove tests, or suppress failures to make a check pass. Fix the code, or use a targeted ignore with a reason.
 - Review and simplify the final diff before finishing.
 - Report changes, validation results and outstanding issues accurately, including anything skipped or not run.
