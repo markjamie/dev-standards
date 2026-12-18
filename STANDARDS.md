@@ -26,7 +26,7 @@ Mechanical rules (formatting, linting, typing) are enforced by tooling; this fil
 A task is complete when:
 1. The requested behaviour works.
 2. The code is simple, readable and maintainable.
-3. `tox` passes: tests on every supported Python, coverage, lint, formatting, types, docstrings, audit and licences.
+3. `tox` passes: tests on every supported Python, coverage, lint, formatting, types, docstrings and audit.
 4. Tests cover the change, including edge cases, failures and a regression test for any bug fix.
 5. README, docstrings and `CHANGELOG.md` are updated where affected.
 6. The diff contains no unrelated changes.
@@ -119,7 +119,7 @@ A task is complete when:
 - Use a `src/` layout so tests always run against the installed package, not the working directory.
 - Runtime dependencies go in `[project.dependencies]`. Use `[project.optional-dependencies]` only for extras that end users install.
 - Development dependencies go in PEP 735 `[dependency-groups]`, not in extras or `requirements*.txt` files.
-- Use one group per purpose so each tool installs only what it needs: `test` (pytest and plugins), `lint` (ruff, interrogate, pip-audit, pip-licenses), `typecheck` (pyright) and `docs` where relevant.
+- Use one group per purpose so each tool installs only what it needs: `test` (pytest and plugins), `lint` (ruff, interrogate, pip-audit), `typecheck` (pyright) and `docs` where relevant.
 - Add a `dev` group that includes the others (`{include-group = "test"}`, etc.) for a full local environment.
 - Give dependencies sensible lower bounds. Pin exact versions through a lock file, not in `pyproject.toml`.
 - Keep the lower bounds true: the `minimum` tox environment runs the tests with every direct requirement, runtime and test, at its lowest allowed version. When it fails, raise the bound rather than working around the old version. It runs in every local `tox` and in CI's weekly schedule, not on each push or pull request, because it repeats the whole test suite.
@@ -131,9 +131,9 @@ A task is complete when:
   - `ruff` for linting and formatting.
   - `pyright` for type checking (not mypy), always in strict mode (`typeCheckingMode = "strict"` under `[tool.pyright]` in `pyproject.toml`). Do not weaken it repo-wide. If something genuinely cannot be typed, use a targeted `# pyright: ignore[rule]` with a comment saying why.
   - `interrogate` for docstring coverage.
-  - `pip-audit` and `pip-licenses` for vulnerability and licence checks.
+  - `pip-audit` for vulnerability checks.
   - `pytest` across all supported Python versions via `tox`.
-- `tox` is the single entry point: one `tox` run executes tests on 3.12 to 3.15 and at the minimum dependency versions, and runs the lint, type, docstring, audit and licence checks, so local runs match CI.
+- `tox` is the single entry point: one `tox` run executes tests on 3.12 to 3.15 and at the minimum dependency versions, and runs the lint, type, docstring and audit checks, so local runs match CI.
 - Environments can run in parallel (`tox -p`). Each test environment writes its coverage data to its own `COVERAGE_FILE`; an environment that sets its own `set_env` replaces the template's, so it must keep that entry.
 - `tox` environments install tools from the dependency groups via `dependency_groups`, using tox-uv's `uv-venv-lock-runner`, so every environment gets the versions pinned in `uv.lock`. This needs tox 4.22 and tox-uv 1.25 or later (`uv tool install tox --with tox-uv`).
 - Repo-specific environments (packaging checks, integration runs) go in the repo's `tox.toml`. Leave any that need real services or credentials out of `env_list`, so a plain `tox` stays self-contained, and record them in `AGENTS.md`.
@@ -172,8 +172,6 @@ A task is complete when:
 - Keep generated files, caches, virtual environments and runtime data out of Git. Every repo has a `.gitignore` (the template covers the common cases).
 - Generated files that must stay committed, such as graphify's `graphify-out/`, are marked `linguist-generated` in `.gitattributes` (the template does this for graphify), so GitHub's language statistics describe the code, not the output.
 - Audit dependencies for known vulnerabilities with `pip-audit`. Add it to the `lint` dependency group and run it as a `tox` environment, so CI fails on any known vulnerability.
-- Check licences with `pip-licenses`, also in the `lint` group and run as a `tox` environment. It fails on GPL-family licences, so any exception is a deliberate, recorded decision.
-- Keep `pip-licenses` below 6 (`"pip-licenses>=5,<6"` in the `lint` group; the shared Renovate preset holds it there too). Version 6 matches GPL anywhere in a package's full licence text, so the check fails on numpy, scipy and matplotlib for bundled or optional components they do not use under GPL. Lift the cap only once the check is reworked for version 6.
 - Also run the audit on a weekly schedule in CI (the CI workflow's `schedule` trigger runs the full `tox`, the `minimum` environment included), so new vulnerabilities are caught even when the code has not changed.
 - Keep dependencies current with Renovate. Every repo has a `renovate.json` extending the shared preset (`github>markjamie/dev-standards//renovate/default`), and the Renovate GitHub app installed. The preset raises vulnerability fixes as soon as a fixed version exists and refreshes `uv.lock` weekly before the Monday audit; both merge themselves once CI passes. Major updates wait for review. Add repo-specific rules to the repo's own `renovate.json`, not the preset.
 - Triage audit failures rather than ignoring them: upgrade the dependency, or if no fix exists, suppress that specific advisory with a comment giving the reason and a review date.
