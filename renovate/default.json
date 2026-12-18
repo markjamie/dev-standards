@@ -31,11 +31,6 @@
       "automerge": true
     },
     {
-      "description": "pip-licenses 6 matches GPL anywhere in a package's full licence text, so --fail-on=GPL fails on numpy, scipy and matplotlib for components they do not use under GPL. Stay on 5.x until the licence check is reworked; see STANDARDS.md.",
-      "matchPackageNames": ["pip-licenses"],
-      "allowedVersions": "<6"
-    },
-    {
       "description": "The CI workflow is owned by the dev-standards template and replaced by bootstrap.py, so it is updated there, not per repo.",
       "matchManagers": ["github-actions"],
       "enabled": false

@@ -81,7 +81,7 @@ def test_setuptools_repo_after_bootstrap(setuptools_repo: Path) -> None:
         ),
         ('typeCheckingMode = "strict"\n', "", "typeCheckingMode is not set"),
         ("fail_under = 95", "fail_under = 80", "fail_under is 80"),
-        ('"pip-audit>=2.7", ', "", "dependency group 'lint' lacks pip-audit"),
+        (', "pip-audit>=2.7"', "", "dependency group 'lint' lacks pip-audit"),
         (
             '{include-group = "typecheck"},',
             "",
@@ -254,7 +254,7 @@ class TestFiles:
 
     def test_tox_toml_may_add_environments(self, conforming: Path) -> None:
         tox_toml = conforming / "tox.toml"
-        edit(tox_toml, '"licenses"]', '"licenses", "integration"]')
+        edit(tox_toml, '"audit"]', '"audit", "integration"]')
         append(
             tox_toml,
             '\n[env.integration]\ncommands = [["pytest", "-m", "slow"]]\n',
