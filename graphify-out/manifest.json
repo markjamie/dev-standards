@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1797470139.6445532,
-    "seen": 1797556607.286668,
-    "ast_hash": "b7c38cb947b6dc6f06af19e286de3e07",
+    "mtime": 1797642951.3407342,
+    "seen": 1797643039.4949808,
+    "ast_hash": "e241a72d7fe47d7158916380077d9f97",
     "semantic_hash": ""
   },
   "templates/.github/workflows/ci.yml": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "tests/test_checks.py": {
-    "mtime": 1797470139.648601,
-    "seen": 1797556607.2866793,
-    "ast_hash": "224198f998962635c4914218aab3cda7",
+    "mtime": 1797642951.3407342,
+    "seen": 1797643039.494993,
+    "ast_hash": "44da8d3d083d82e2b3ab8b75d8cc151f",
     "semantic_hash": ""
   },
   "tests/test_ci.py": {
@@ -156,15 +156,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797470139.6437144,
-    "seen": 1797556607.2866895,
-    "ast_hash": "c0c9749c66f9e6cb49c5d57dcb180a62",
+    "mtime": 1797642951.3367343,
+    "seen": 1797643039.4950042,
+    "ast_hash": "a3c2ff29db203cdd10e2f7de59b02756",
     "semantic_hash": ""
   },
   "STANDARDS.md": {
-    "mtime": 1797556528.0397716,
-    "seen": 1797556607.2866902,
-    "ast_hash": "c1a14f5911fc39dd0dd02c7065d80ab8",
+    "mtime": 1797642951.3367343,
+    "seen": 1797643039.4950054,
+    "ast_hash": "21034f7c57381f4751c6af71145daa04",
     "semantic_hash": ""
   },
   "commands/dev-standards-comply.md": {
