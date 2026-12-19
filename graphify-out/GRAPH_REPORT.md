@@ -1,7 +1,7 @@
-# Graph Report - dev-standards  (2026-12-18)
+# Graph Report - dev-standards  (2026-12-19)
 
 ## Corpus Check
-- 37 files · ~17,546 words
+- 37 files · ~17,508 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 5, .toml 5, .lock 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f9e461f9`
+- Built from commit: `3342f111`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -61,14 +61,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `test_read_pyproject_reports_invalid_toml()` --uses--> `BootstrapError`  [INFERRED]
   tests/test_layout.py → devstandards/errors.py
-- `TestCommandLine` --uses--> `Options`  [INFERRED]
-  tests/test_cli.py → devstandards/cli.py
-- `TestRun` --uses--> `Options`  [INFERRED]
-  tests/test_cli.py → devstandards/cli.py
-- `settings()` --uses--> `Redundancy`  [INFERRED]
-  tests/test_ruff_config.py → devstandards/ruff_config.py
-- `test_describes_whole_settings_and_entries()` --calls--> `Redundancy`  [EXTRACTED]
-  tests/test_ruff_config.py → devstandards/ruff_config.py
+- `gaps()` --calls--> `load_state()`  [EXTRACTED]
+  tests/test_checks.py → devstandards/checks.py
+- `gaps()` --calls--> `run_checks()`  [EXTRACTED]
+  tests/test_checks.py → devstandards/checks.py
+- `conforming()` --calls--> `apply_templates()`  [EXTRACTED]
+  tests/test_checks.py → devstandards/apply.py
+- `test_setuptools_repo_after_bootstrap()` --calls--> `apply_templates()`  [EXTRACTED]
+  tests/test_checks.py → devstandards/apply.py
 
 ## Import Cycles
 - None detected.
@@ -176,7 +176,7 @@ Cohesion: 0.50
 Nodes (3): extends, github>markjamie/dev-standards//renovate/default, $schema
 
 ## Knowledge Gaps
-- **4 isolated node(s):** `config:recommended`, `github>markjamie/dev-standards//renovate/default`, `github>markjamie/dev-standards//renovate/default`, `dev-standards`
+- **4 isolated node(s):** `dev-standards`, `config:recommended`, `github>markjamie/dev-standards//renovate/default`, `github>markjamie/dev-standards//renovate/default`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 227 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -185,7 +185,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `apply_templates()` connect `test_apply.py` to `test_cli.py`, `test_ci.py`, `gaps`, `apply.py`, `test_line_merge.py`, `read_pyproject`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **What connects `config:recommended`, `github>markjamie/dev-standards//renovate/default`, `github>markjamie/dev-standards//renovate/default` to the rest of the system?**
+- **What connects `dev-standards`, `config:recommended`, `github>markjamie/dev-standards//renovate/default` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_cli.py` be split into smaller, more focused modules?**
   _Cohesion score 0.05485232067510549 - nodes in this community are weakly interconnected._
