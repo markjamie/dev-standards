@@ -1,4 +1,4 @@
-# Graph Report - dev-standards  (2026-12-19)
+# Graph Report - dev-standards  (2026-12-21)
 
 ## Corpus Check
 - 37 files · ~17,508 words
@@ -6,12 +6,12 @@
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 5, .toml 5, .lock 1)
 
 ## Summary
-- 612 nodes · 1351 edges · 30 communities (25 shown, 5 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 26 edges (avg confidence: 0.87)
+- 612 nodes · 1356 edges · 31 communities (26 shown, 5 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3342f111`
+- Built from commit: `51ad2e5a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,26 +45,27 @@
 - Changelog
 - AGENTS.md
 - dev-standards
+- test_toml_text.py
 
 ## God Nodes (most connected - your core abstractions)
-1. `lookup()` - 26 edges
-2. `apply_templates()` - 24 edges
-3. `gaps()` - 23 edges
-4. `BootstrapError` - 22 edges
-5. `split_sections()` - 21 edges
-6. `read_text()` - 21 edges
+1. `BootstrapError` - 26 edges
+2. `lookup()` - 26 edges
+3. `apply_templates()` - 24 edges
+4. `gaps()` - 23 edges
+5. `read_text()` - 21 edges
+6. `split_sections()` - 21 edges
 7. `RepoState` - 18 edges
 8. `render_workflow()` - 18 edges
-9. `load_state()` - 15 edges
-10. `add_lines()` - 15 edges
+9. `merge_dependency_groups()` - 15 edges
+10. `load_state()` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `TestUpdatePyproject` --uses--> `BootstrapError`  [INFERRED]
+  tests/test_apply.py → devstandards/errors.py
+- `test_anything_outside_the_patterns_is_refused()` --uses--> `BootstrapError`  [INFERRED]
+  tests/test_ci.py → devstandards/errors.py
 - `test_read_pyproject_reports_invalid_toml()` --uses--> `BootstrapError`  [INFERRED]
   tests/test_layout.py → devstandards/errors.py
-- `gaps()` --calls--> `load_state()`  [EXTRACTED]
-  tests/test_checks.py → devstandards/checks.py
-- `gaps()` --calls--> `run_checks()`  [EXTRACTED]
-  tests/test_checks.py → devstandards/checks.py
 - `conforming()` --calls--> `apply_templates()`  [EXTRACTED]
   tests/test_checks.py → devstandards/apply.py
 - `test_setuptools_repo_after_bootstrap()` --calls--> `apply_templates()`  [EXTRACTED]
@@ -73,10 +74,10 @@
 ## Import Cycles
 - None detected.
 
-## Communities (30 total, 5 thin omitted)
+## Communities (31 total, 5 thin omitted)
 
 ### Community 0 - "test_cli.py"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (20): discover_repo(), install_environment(), main(), Options, parse_args(), report(), run(), BootstrapError (+12 more)
 
 ### Community 1 - "test_ci.py"
@@ -84,8 +85,8 @@ Cohesion: 0.09
 Nodes (23): load_state(), run_checks(), _apt(), ci_config(), _invalid(), _playwright(), render_workflow(), _services() (+15 more)
 
 ### Community 2 - "test_apply.py"
-Cohesion: 0.13
-Nodes (12): add_missing_tables(), apply_templates(), copy_template(), ensure_import(), pin_minor_versions(), update_pyproject(), render_template(), read() (+4 more)
+Cohesion: 0.16
+Nodes (10): apply_templates(), copy_template(), ensure_import(), pin_minor_versions(), update_pyproject(), render_template(), read(), TestApplyTemplates (+2 more)
 
 ### Community 3 - "tomllib"
 Cohesion: 0.15
@@ -100,12 +101,12 @@ Cohesion: 0.19
 Nodes (12): append(), conforming(), edit(), gaps(), test_conforming_repo_has_no_gaps(), test_pyproject_gaps(), test_settings_above_the_minimum_pass(), test_setuptools_repo_after_bootstrap() (+4 more)
 
 ### Community 6 - "checks.py"
-Cohesion: 0.09
-Nodes (15): Check, check_agent_files(), check_enforced_settings(), check_line_merged_files(), check_pyproject_tables(), check_pyright_venv(), check_python_version_file(), check_ruff_ignores() (+7 more)
+Cohesion: 0.11
+Nodes (14): Check, check_agent_files(), check_enforced_settings(), check_line_merged_files(), check_pyproject_tables(), check_pyright_venv(), check_python_version_file(), check_ruff_ignores() (+6 more)
 
 ### Community 7 - "apply.py"
-Cohesion: 0.18
-Nodes (4): Transform, _env(), toml_key(), toml_value()
+Cohesion: 0.16
+Nodes (3): Transform, _env(), minor_version()
 
 ### Community 8 - "on"
 Cohesion: 0.09
@@ -136,20 +137,20 @@ Cohesion: 0.24
 Nodes (9): merge(), missing_entries(), _rules(), template_rules(), test_gitattributes_marks_graphify_output_as_generated(), test_merge_appends_only_missing_rules(), test_merge_creates_file_when_absent(), test_merge_leaves_complete_file_alone() (+1 more)
 
 ### Community 15 - "remove_array_items"
-Cohesion: 0.10
-Nodes (8): _code_part(), _key_lines(), remove_array_items(), remove_key(), _value_end(), _without_items(), TestKeyEdits, TestWriting
+Cohesion: 0.09
+Nodes (10): use_hatchling(), _code_part(), _key_lines(), remove_array_items(), remove_key(), section_text(), _value_end(), _without_items() (+2 more)
 
 ### Community 16 - "lookup"
-Cohesion: 0.15
-Nodes (8): check_build(), check_ruff(), tox_departures(), module_name(), lookup(), lookup_list(), lookup_table(), TestLookup
+Cohesion: 0.16
+Nodes (7): check_build(), check_ruff(), tox_departures(), module_name(), lookup(), lookup_list(), lookup_table()
 
 ### Community 17 - "add_lines"
 Cohesion: 0.11
 Nodes (7): _add_per_file_ignores(), configure_ruff(), add_lines(), append_table(), replace_table(), TestConfigureRuff, TestEditing
 
 ### Community 18 - "merge_dependency_groups"
-Cohesion: 0.16
-Nodes (5): merge_dependency_groups(), use_hatchling(), section_text(), TestMergeDependencyGroups, TestUseHatchling
+Cohesion: 0.22
+Nodes (4): add_missing_tables(), merge_dependency_groups(), TestAddMissingTables, TestMergeDependencyGroups
 
 ### Community 19 - "test_templates.py"
 Cohesion: 0.23
@@ -175,25 +176,29 @@ Nodes (4): extends, github>markjamie/dev-standards//renovate/default, packageRul
 Cohesion: 0.50
 Nodes (3): extends, github>markjamie/dev-standards//renovate/default, $schema
 
+### Community 30 - "test_toml_text.py"
+Cohesion: 0.20
+Nodes (4): toml_key(), toml_value(), TestLookup, TestWriting
+
 ## Knowledge Gaps
-- **4 isolated node(s):** `dev-standards`, `config:recommended`, `github>markjamie/dev-standards//renovate/default`, `github>markjamie/dev-standards//renovate/default`
+- **4 isolated node(s):** `dev-standards`, `github>markjamie/dev-standards//renovate/default`, `config:recommended`, `github>markjamie/dev-standards//renovate/default`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 227 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `apply_templates()` connect `test_apply.py` to `test_cli.py`, `test_ci.py`, `gaps`, `apply.py`, `test_line_merge.py`, `read_pyproject`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **What connects `dev-standards`, `config:recommended`, `github>markjamie/dev-standards//renovate/default` to the rest of the system?**
+- **Why does `BootstrapError` connect `test_cli.py` to `test_ci.py`, `test_apply.py`, `apply.py`, `test_layout.py`, `remove_array_items`, `read_pyproject`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `BootstrapError` (e.g. with `main()` and `TestUpdatePyproject`) actually correct?**
+  _`BootstrapError` has 5 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `dev-standards`, `github>markjamie/dev-standards//renovate/default`, `config:recommended` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_cli.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.05485232067510549 - nodes in this community are weakly interconnected._
-- **Why does `BootstrapError` connect `test_cli.py` to `test_ci.py`, `test_apply.py`, `apply.py`, `test_layout.py`, `merge_dependency_groups`, `read_pyproject`?**
+  _Cohesion score 0.055501460564751706 - nodes in this community are weakly interconnected._
+- **Why does `apply_templates()` connect `test_apply.py` to `test_cli.py`, `test_ci.py`, `gaps`, `apply.py`, `test_line_merge.py`, `read_pyproject`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `test_ci.py` be split into smaller, more focused modules?**
   _Cohesion score 0.08846153846153847 - nodes in this community are weakly interconnected._
-- **Why does `lookup()` connect `lookup` to `test_ci.py`, `test_apply.py`, `checks.py`, `apply.py`, `test_ruff_config.py`, `add_lines`, `merge_dependency_groups`, `read_pyproject`?**
+- **Why does `lookup()` connect `lookup` to `test_ci.py`, `checks.py`, `apply.py`, `test_ruff_config.py`, `remove_array_items`, `add_lines`, `merge_dependency_groups`, `read_pyproject`, `test_toml_text.py`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
-- **Should `test_apply.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.13174603174603175 - nodes in this community are weakly interconnected._
