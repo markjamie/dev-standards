@@ -92,7 +92,7 @@ def render_template(name: str, checkout: str, package: str) -> str:
 def render_for_repo(
     name: str, checkout: str, package: str, pyproject: dict[str, Any]
 ) -> str:
-    """Return a template as this repo should have it, with any CI additions."""
+    """Return a template as this repo should have it, with CI fitted to it."""
     text = render_template(name, checkout, package)
     if name == CI_WORKFLOW:
         return render_workflow(text, pyproject)

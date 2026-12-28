@@ -11,8 +11,11 @@ in its pyproject.toml:
 
 CI still runs tox and nothing else: these only give tox what it needs. Every
 value is checked against a strict pattern, so nothing declared here can add
-commands or YAML of its own. A repo that declares nothing gets the template
-unchanged, byte for byte.
+commands or YAML of its own.
+
+Pull requests test only the oldest and newest Python the repo supports. The
+versions in between are read from requires-python, so a repo that supports just
+one or two versions still tests them all.
 """
 
 import json
@@ -28,6 +31,10 @@ KNOWN_KEYS = ("services", "apt", "playwright", "env")
 # Where the additions go in templates/.github/workflows/ci.yml.
 JOB_ANCHOR = "    runs-on: ubuntu-latest\n"
 TOX_STEP = "      - run: tox\n"
+SKIP_ANCHOR = "'^(minimum|"
+
+# The form the standard uses, such as ">=3.12,<3.16".
+PYTHON_RANGE = re.compile(r"^>=3\.(?P<oldest>\d+),\s*<3\.(?P<limit>\d+)$")
 
 SERVICE = re.compile(r"^postgres(?::(?P<tag>[0-9][0-9A-Za-z.-]*))?$")
 APT_PACKAGE = re.compile(r"^[a-z0-9][a-z0-9.+-]*$")
@@ -69,17 +76,34 @@ def ci_config(pyproject: dict[str, Any]) -> dict[str, Any]:
     return table
 
 
+def middle_versions(pyproject: dict[str, Any]) -> list[str]:
+    """Return the supported Pythons between the oldest and the newest.
+
+    An unrecognised requires-python gives none, so every version is tested
+    rather than one being skipped by mistake.
+    """
+    match = PYTHON_RANGE.fullmatch(
+        str(lookup(pyproject, "project.requires-python"))
+    )
+    if match is None:
+        return []
+    oldest, newest = int(match["oldest"]), int(match["limit"]) - 1
+    return [f"3.{minor}" for minor in range(oldest + 1, newest)]
+
+
 def render_workflow(template: str, pyproject: dict[str, Any]) -> str:
-    """Return the CI workflow with the repo's declared additions, if any."""
-    config = ci_config(pyproject)
-    if not config:
-        return template
-    for anchor in (JOB_ANCHOR, TOX_STEP):
+    """Return the CI workflow fitted to the repo's Pythons and services."""
+    for anchor in (JOB_ANCHOR, TOX_STEP, SKIP_ANCHOR):
         if template.count(anchor) != 1:
             msg = (
                 f"the CI template no longer has exactly one {anchor.strip()!r}"
             )
             raise BootstrapError(msg)
+    skipped = "".join(
+        f"{re.escape(version)}|" for version in middle_versions(pyproject)
+    )
+    template = template.replace(SKIP_ANCHOR, f"'^({skipped}minimum|")
+    config = ci_config(pyproject)
     job = _services(config.get("services", [])) + _env(config.get("env", {}))
     steps = _apt(config.get("apt", [])) + _playwright(
         config.get("playwright", [])

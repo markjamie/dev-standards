@@ -17,7 +17,12 @@ from devstandards.apply import (
     use_hatchling,
 )
 from devstandards.errors import BootstrapError
-from devstandards.layout import PYPROJECT_TEMPLATE, render_template
+from devstandards.layout import (
+    PYPROJECT_TEMPLATE,
+    read_pyproject,
+    render_for_repo,
+    render_template,
+)
 from devstandards.toml_text import table_names
 from repos import CHECKOUT, MINIMAL_PYPROJECT, PACKAGE, SETUPTOOLS_PYPROJECT
 
@@ -278,8 +283,9 @@ class TestFiles:
 class TestApplyTemplates:
     def test_ci_is_always_replaced(self, setuptools_repo: Path) -> None:
         apply_templates(setuptools_repo, CHECKOUT, force=False)
-        assert read(setuptools_repo / CI) == render_template(
-            CI, CHECKOUT, PACKAGE
+        pyproject = read_pyproject(setuptools_repo)
+        assert read(setuptools_repo / CI) == render_for_repo(
+            CI, CHECKOUT, PACKAGE, pyproject
         )
 
     def test_copied_files_need_force(self, setuptools_repo: Path) -> None:

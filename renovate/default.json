@@ -31,6 +31,12 @@
       "automerge": true
     },
     {
+      "description": "Supported Python versions are a decision for each repo, not an update. Bumping them breaks the lock file and holds up the batch.",
+      "matchManagers": ["pep621", "pyenv"],
+      "matchDepNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "The CI workflow is owned by the dev-standards template and replaced by bootstrap.py, so it is updated there, not per repo.",
       "matchManagers": ["github-actions"],
       "enabled": false
