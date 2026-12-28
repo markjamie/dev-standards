@@ -7,6 +7,7 @@
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "description": "Fix known vulnerabilities as soon as a fixed version exists, and merge once CI passes.",
+    "enabled": true,
     "automerge": true,
     "labels": ["security"]
   },
@@ -23,12 +24,18 @@
       "rangeStrategy": "update-lockfile"
     },
     {
-      "description": "Batch routine updates into one weekly PR that merges itself once CI passes.",
+      "description": "Batch routine updates that need a new range in pyproject.toml into one weekly PR that merges itself once CI passes.",
       "matchManagers": ["pep621"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "Python dependencies (non-major)",
       "schedule": ["* 0-5 * * 0"],
       "automerge": true
+    },
+    {
+      "description": "Leave updates that only move uv.lock to lockFileMaintenance, which already makes them all in one PR. Security fixes still come at once.",
+      "matchManagers": ["pep621"],
+      "matchJsonata": ["isLockfileUpdate = true"],
+      "enabled": false
     },
     {
       "description": "Supported Python versions are a decision for each repo, not an update. Bumping them breaks the lock file and holds up the batch.",
