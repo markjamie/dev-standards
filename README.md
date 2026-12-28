@@ -10,7 +10,7 @@ Shared development standards and tooling config. Read [STANDARDS.md](STANDARDS.m
 | `templates/.pre-commit-config.yaml` | ruff, pyright, interrogate hooks via `uv run` | Copied; replaced with `--force` |
 | `templates/AGENTS.md` | Canonical agent instructions; imports `STANDARDS.md` | Import added; repo rules kept |
 | `templates/CLAUDE.md` | One-line shim importing `AGENTS.md` for Claude Code | Created if missing |
-| `templates/.github/workflows/ci.yml` | Runs `tox` on push and PR without the `minimum` and audit environments, and in full weekly | Replaced on every run, plus any services the repo declares in `[tool.dev-standards.ci]` |
+| `templates/.github/workflows/ci.yml` | Runs `tox` on PRs without the `minimum`, audit and middle Python environments, and in full weekly | Replaced on every run, fitted to `requires-python`, plus any services the repo declares in `[tool.dev-standards.ci]` |
 | `templates/.gitignore` | Caches, environments, coverage output, secrets files | Merged |
 | `templates/.gitattributes` | Marks graphify's `graphify-out/` as generated, so GitHub's language bar ignores it | Merged |
 | `templates/CHANGELOG.md` | Empty Keep a Changelog file | Created if missing |

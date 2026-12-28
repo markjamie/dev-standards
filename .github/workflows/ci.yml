@@ -1,11 +1,10 @@
 # dev-standards' own CI; mirrors templates/.github/workflows/ci.yml.
-# Runs tox and nothing else, so CI matches local runs. Only the weekly
-# schedule and manual runs include pip-audit, so a new advisory never blocks a change.
+# Runs tox and nothing else, so CI matches local runs. Pull
+# requests run a quicker subset; the weekly schedule and manual runs run everything.
+# Merging does not run it again, because the pull request has just passed.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
   schedule:
     - cron: "0 6 * * 1"
@@ -32,8 +31,8 @@ jobs:
       - run: uv tool install tox --with tox-uv
       - run: tox
         env:
-          # Only the weekly schedule and manual runs include these: minimum
-          # repeats the whole test suite, and an audit (audit, <name>-audit)
-          # fails when an advisory is published, not when the code changes.
-          # "^$" matches no environment.
-          TOX_SKIP_ENV: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '^$' || '^(minimum|(.+-)?audit)$' }}
+          # Pull requests skip these: minimum and the Python versions between
+          # the oldest and newest repeat the whole test suite, and an audit
+          # (audit, <name>-audit) fails when an advisory is published, not
+          # when the code changes. "^$" matches no environment.
+          TOX_SKIP_ENV: ${{ github.event_name == 'pull_request' && '^(3\.13|3\.14|minimum|(.+-)?audit)$' || '^$' }}

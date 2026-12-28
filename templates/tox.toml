@@ -52,7 +52,7 @@ commands = [["interrogate", "src"]]
 
 [env.audit]
 description = "Known-vulnerability audit of dependencies"
-# CI runs this weekly, not on pushes and pull requests. audit.py runs pip-audit with the
+# CI runs this weekly, not on pull requests. audit.py runs pip-audit with the
 # ignores all repos share, listed in dev-standards' audit-ignores.toml. For an ignore
 # that suits only this repo, append "--ignore-vuln", "<ID>" and comment the reason and a
 # review date.

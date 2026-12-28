@@ -6,9 +6,15 @@ import pytest
 
 from devstandards.apply import apply_templates
 from devstandards.checks import load_state, run_checks
-from devstandards.ci import render_workflow
+from devstandards.ci import middle_versions, render_workflow
 from devstandards.errors import BootstrapError
-from devstandards.layout import CI_WORKFLOW, render_for_repo, render_template
+from devstandards.layout import (
+    CI_WORKFLOW,
+    STANDARDS_DIR,
+    read_pyproject,
+    render_for_repo,
+    render_template,
+)
 from repos import CHECKOUT, PACKAGE
 
 TEMPLATE = render_template(CI_WORKFLOW, CHECKOUT, PACKAGE)
@@ -134,21 +140,52 @@ def _skip_env(workflow: str) -> str:
     return setting.split(":", 1)[1].strip()
 
 
-def test_pushes_and_pull_requests_skip_the_weekly_environments() -> None:
-    # The minimum run repeats the whole test suite, and an audit fails when an
-    # advisory is published rather than when the code changes. The weekly
-    # schedule and a manual run still include both.
-    expression = _skip_env(TEMPLATE)
-    skip = re.compile(expression.split("'")[-2])
-    environments = ["3.12", "lint", "web", "minimum", "audit", "web-audit"]
-    skipped = [name for name in environments if skip.match(name)]
-    assert skipped == ["minimum", "audit", "web-audit"]
-    assert "github.event_name == 'schedule'" in expression
-    assert "github.event_name == 'workflow_dispatch'" in expression
-    # An empty string is falsy in GitHub expressions, so `cond && ''` would
-    # always fall through to the skip; "^$" matches no environment instead.
-    assert "'^$'" in expression
-    assert "&& ''" not in expression
+def _skipped(workflow: str, environments: list[str]) -> list[str]:
+    """The environments a pull request skips under this workflow."""
+    skip = re.compile(_skip_env(workflow).split("'")[3])
+    return [name for name in environments if skip.match(name)]
+
+
+def supporting(requires_python: str) -> dict[str, Any]:
+    return {"project": {"requires-python": requires_python}}
+
+
+def test_pull_requests_skip_the_weekly_environments() -> None:
+    # The minimum run and the middle Pythons repeat the whole test suite, and
+    # an audit fails when an advisory is published rather than when the code
+    # changes. The weekly schedule and a manual run still include them all.
+    text = render_workflow(TEMPLATE, supporting(">=3.12,<3.16"))
+    pythons = ["3.12", "3.13", "3.14", "3.15"]
+    others = ["lint", "web", "minimum", "audit", "web-audit"]
+    assert _skipped(text, pythons) == ["3.13", "3.14"]
+    assert _skipped(text, others) == ["minimum", "audit", "web-audit"]
+    # An empty string is falsy in GitHub expressions, so "^$", which matches
+    # no environment, stands for "skip nothing".
+    expression = _skip_env(text)
+    assert expression.startswith("${{ github.event_name == 'pull_request' &&")
+    assert expression.endswith("|| '^$' }}")
+
+
+@pytest.mark.parametrize(
+    ("requires_python", "middle"),
+    [
+        (">=3.12,<3.16", ["3.13", "3.14"]),
+        (">=3.12, <3.15", ["3.13"]),
+        (">=3.12,<3.14", []),
+        (">=3.13,<3.14", []),  # skipping 3.13 would leave no tests at all
+        (">=3.12", []),
+        ("==3.13.*", []),
+    ],
+)
+def test_oldest_and_newest_python_always_run(
+    requires_python: str, middle: list[str]
+) -> None:
+    assert middle_versions(supporting(requires_python)) == middle
+
+
+def test_a_merge_does_not_repeat_the_pull_request_run() -> None:
+    assert "  pull_request:\n" in TEMPLATE
+    assert "  push:" not in TEMPLATE
 
 
 def test_additions_keep_the_skip_on_the_tox_step() -> None:
@@ -158,7 +195,6 @@ def test_additions_keep_the_skip_on_the_tox_step() -> None:
 
 
 def test_own_ci_skips_the_same_environments_as_the_template() -> None:
-    own = (
-        Path(__file__).parent.parent / ".github/workflows/ci.yml"
-    ).read_text(encoding="utf-8")
-    assert _skip_env(own) == _skip_env(TEMPLATE)
+    own = (STANDARDS_DIR / CI_WORKFLOW).read_text(encoding="utf-8")
+    expected = render_workflow(TEMPLATE, read_pyproject(STANDARDS_DIR))
+    assert _skip_env(own) == _skip_env(expected)
