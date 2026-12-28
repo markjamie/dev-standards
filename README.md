@@ -14,6 +14,7 @@ Shared development standards and tooling config. Read [STANDARDS.md](STANDARDS.m
 | `templates/.gitignore` | Caches, environments, coverage output, secrets files | Merged |
 | `templates/.gitattributes` | Marks graphify's `graphify-out/` as generated, so GitHub's language bar ignores it | Merged |
 | `templates/CHANGELOG.md` | Empty Keep a Changelog file | Created if missing |
+| `audit-ignores.toml` and `audit.py` | Advisories with no fix yet, and the `pip-audit` wrapper that ignores them | Run by the `audit` tox env; list changes arrive with the submodule |
 | `renovate/default.json` | Shared Renovate preset: security fixes and a weekly `uv.lock` refresh merge themselves once CI passes | Extended by reference |
 | `templates/renovate.json` | Extends the shared Renovate preset | Created if missing; repo rules kept |
 | `bootstrap.py` and `devstandards/` | Apply all of the above, then report what still differs | Run once; `--check` any time |
@@ -64,7 +65,7 @@ What needs judgement is left to you and listed under `ACTION NEEDED`:
   `noqa`, or give the reason in `AGENTS.md` (naming the rule code there clears it);
 - a pre-commit config that differs from the template, or a `tox.toml` that changes or
   drops a template setting (adding environments and listing them in `env_list` is
-  fine, as is `--ignore-vuln <ID>` in `audit`; comments and layout are not compared);
+  fine, as is a repo-only `--ignore-vuln <ID>` in `audit`; comments and layout are not compared);
 - `setup.py`, `setup.cfg` or setuptools-scm settings that hatchling does not read;
 - an existing `AGENTS.md` whose own rules now repeat or contradict `STANDARDS.md`.
 
@@ -83,6 +84,12 @@ tox
 Then run `python .dev-standards/bootstrap.py` to apply what the new version adds, and
 review `git diff`. `tox.toml` and the pre-commit config only change with `--force`,
 which also drops any environments the repo added to `tox.toml`: re-add them after.
+
+## Ignore an advisory everywhere
+
+When `pip-audit` reports a vulnerability that has no fixed release, add it to
+`audit-ignores.toml` here, not in each repo. Every repo ignores it from its next
+submodule update. Delete the entry once a fixed version is released.
 
 ## Develop dev-standards
 

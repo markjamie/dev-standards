@@ -27,7 +27,7 @@ dev = [
 # .ruff.toml (this repo) and ruff.toml (shared with every repo).
 
 [tool.pyright]
-include = ["bootstrap.py", "devstandards", "tests"]
+include = ["audit.py", "bootstrap.py", "devstandards", "tests"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 

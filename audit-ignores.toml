@@ -1,0 +1,12 @@
+# Advisories every repo's audit ignores. Add one only when no fixed release exists,
+# and remove it once there is one. Repos pick up changes with their next
+# dev-standards update; audit.py passes the list to pip-audit.
+#
+# Each entry needs all four keys. After the review date the audit still passes, but
+# prints a reminder to look at the entry again.
+
+[[ignore]]
+id = "CVE-2026-137940"
+package = "pillow"
+reason = "Crash in ImageMath divide or modulo by -1 on a crafted image. No fixed release yet; the fix is due in 13.1.0."
+review = 2027-01-31

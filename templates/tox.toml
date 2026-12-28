@@ -52,7 +52,9 @@ commands = [["interrogate", "src"]]
 
 [env.audit]
 description = "Known-vulnerability audit of dependencies"
-# CI runs this weekly, not on pushes and pull requests. If an advisory has no fixed
-# release, add "--ignore-vuln", "<ID>" with the reason and a review date in a comment.
+# CI runs this weekly, not on pushes and pull requests. audit.py runs pip-audit with the
+# ignores all repos share, listed in dev-standards' audit-ignores.toml. For an ignore
+# that suits only this repo, append "--ignore-vuln", "<ID>" and comment the reason and a
+# review date.
 dependency_groups = ["lint"]
-commands = [["pip-audit"]]
+commands = [["python", ".dev-standards/audit.py"]]
