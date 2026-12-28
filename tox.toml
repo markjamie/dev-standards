@@ -27,9 +27,9 @@ commands = [["pyright"]]
 [env.docstrings]
 description = "Docstring coverage"
 dependency_groups = ["lint"]
-commands = [["interrogate", "bootstrap.py", "devstandards"]]
+commands = [["interrogate", "audit.py", "bootstrap.py", "devstandards"]]
 
 [env.audit]
 description = "Known-vulnerability audit of dependencies"
 dependency_groups = ["lint"]
-commands = [["pip-audit"]]
+commands = [["python", "audit.py"]]

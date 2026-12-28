@@ -61,7 +61,7 @@ TOX_FILE = "tox.toml"
 # The parts of tox.toml a repo may extend: it adds environments and lists them.
 TOX_ENV_LIST = "env_list"
 TOX_ENVS = "env"
-# STANDARDS.md lets a repo ignore an advisory that has no fixed release yet.
+# A repo may add its own ignores to those in the shared audit-ignores.toml.
 TOX_AUDIT_ENV = "audit"
 IGNORE_ADVISORY = "--ignore-vuln"
 

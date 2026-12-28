@@ -299,8 +299,8 @@ class TestFiles:
     ) -> None:
         edit(
             conforming / "tox.toml",
-            '[["pip-audit"]]',
-            '[["pip-audit", "--ignore-vuln", "CVE-1", '
+            '[["python", ".dev-standards/audit.py"]]',
+            '[["python", ".dev-standards/audit.py", "--ignore-vuln", "CVE-1", '
             '"--ignore-vuln", "CVE-2"]]',
         )
         assert gaps(conforming) == []
@@ -308,9 +308,11 @@ class TestFiles:
     @pytest.mark.parametrize(
         "command",
         [
-            '[["pip-audit", "--dry-run"]]',
-            '[["pip-audit", "--ignore-vuln"]]',
-            '[["pip-audit", "--ignore-vuln", "CVE-1", "--dry-run"]]',
+            '[["python", ".dev-standards/audit.py", "--dry-run"]]',
+            '[["python", ".dev-standards/audit.py", "--ignore-vuln"]]',
+            '[["python", ".dev-standards/audit.py", "--ignore-vuln", "CVE-1", '
+            '"--dry-run"]]',
+            '[["pip-audit"]]',  # would miss the shared ignores
             '[["true"]]',
             "[]",
         ],
@@ -318,7 +320,11 @@ class TestFiles:
     def test_tox_toml_must_not_weaken_the_audit_otherwise(
         self, conforming: Path, command: str
     ) -> None:
-        edit(conforming / "tox.toml", '[["pip-audit"]]', command)
+        edit(
+            conforming / "tox.toml",
+            '[["python", ".dev-standards/audit.py"]]',
+            command,
+        )
         assert any("env.audit" in gap for gap in gaps(conforming))
 
     def test_tool_tox_table_hides_tox_toml(self, conforming: Path) -> None:
