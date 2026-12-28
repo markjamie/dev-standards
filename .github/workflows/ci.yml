@@ -1,6 +1,6 @@
 # dev-standards' own CI; mirrors templates/.github/workflows/ci.yml.
-# Runs tox and nothing else, so CI matches local runs. The weekly schedule
-# re-runs pip-audit so new vulnerabilities surface even when the code is unchanged.
+# Runs tox and nothing else, so CI matches local runs. Only the weekly
+# schedule and manual runs include pip-audit, so a new advisory never blocks a change.
 name: CI
 
 on:
@@ -32,6 +32,8 @@ jobs:
       - run: uv tool install tox --with tox-uv
       - run: tox
         env:
-          # The minimum run repeats the whole test suite, so only the weekly
-          # schedule and manual runs include it. "^$" matches no environment.
-          TOX_SKIP_ENV: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '^$' || '^minimum$' }}
+          # Only the weekly schedule and manual runs include these: minimum
+          # repeats the whole test suite, and an audit (audit, <name>-audit)
+          # fails when an advisory is published, not when the code changes.
+          # "^$" matches no environment.
+          TOX_SKIP_ENV: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '^$' || '^(minimum|(.+-)?audit)$' }}

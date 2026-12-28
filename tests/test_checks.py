@@ -294,6 +294,33 @@ class TestFiles:
             "merge by hand, or use --force"
         ]
 
+    def test_tox_toml_may_ignore_named_advisories(
+        self, conforming: Path
+    ) -> None:
+        edit(
+            conforming / "tox.toml",
+            '[["pip-audit"]]',
+            '[["pip-audit", "--ignore-vuln", "CVE-1", '
+            '"--ignore-vuln", "CVE-2"]]',
+        )
+        assert gaps(conforming) == []
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            '[["pip-audit", "--dry-run"]]',
+            '[["pip-audit", "--ignore-vuln"]]',
+            '[["pip-audit", "--ignore-vuln", "CVE-1", "--dry-run"]]',
+            '[["true"]]',
+            "[]",
+        ],
+    )
+    def test_tox_toml_must_not_weaken_the_audit_otherwise(
+        self, conforming: Path, command: str
+    ) -> None:
+        edit(conforming / "tox.toml", '[["pip-audit"]]', command)
+        assert any("env.audit" in gap for gap in gaps(conforming))
+
     def test_tool_tox_table_hides_tox_toml(self, conforming: Path) -> None:
         append(conforming / "pyproject.toml", "\n[tool.tox]\nenv_list = []\n")
         assert any(

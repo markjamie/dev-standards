@@ -26,7 +26,7 @@ Mechanical rules (formatting, linting, typing) are enforced by tooling; this fil
 A task is complete when:
 1. The requested behaviour works.
 2. The code is simple, readable and maintainable.
-3. `tox` passes: tests on every supported Python, coverage, lint, formatting, types, docstrings and audit.
+3. `tox` passes: tests on every supported Python, coverage, lint, formatting, types, docstrings and audit. An audit failure your change did not cause does not block it: report it and triage it separately (see Security).
 4. Tests cover the change, including edge cases, failures and a regression test for any bug fix.
 5. README, docstrings and `CHANGELOG.md` are updated where affected.
 6. The diff contains no unrelated changes.
@@ -158,7 +158,7 @@ A task is complete when:
 
 ## Pre-commit and CI
 - Every repo has a `.pre-commit-config.yaml` running `ruff` (lint and format), `pyright` and `interrogate`, so problems are caught before commit. The hooks are `local` and run through `uv run`, so their versions come from `uv.lock`, as tox's do.
-- CI is a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs `tox` and nothing else, so CI and local runs are identical, except that pushes and pull requests skip the `minimum` environment (through `TOX_SKIP_ENV`); the weekly schedule and a manual run include it. CI fails on any tox failure, including the coverage threshold.
+- CI is a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs `tox` and nothing else, so CI and local runs are identical, except that pushes and pull requests skip the `minimum` and audit environments (through `TOX_SKIP_ENV`); the weekly schedule and a manual run include them. CI fails on any tox failure, including the coverage threshold.
 - The workflow is the template: `bootstrap.py` replaces it on every run, so repos have no CI-specific jobs or exceptions. Anything CI should run goes in `tox.toml`.
 - A repo whose tests need services may declare them in `[tool.dev-standards.ci]` in `pyproject.toml`: a PostgreSQL service (`services`), Ubuntu packages (`apt`), Playwright browsers (`playwright`) and job environment variables (`env`). `bootstrap.py` adds only these to the workflow, each value checked against a strict pattern, so CI still runs `tox` and nothing else. The `env` values are throwaway test settings, never secrets. A repo that declares nothing gets the template unchanged.
 
@@ -171,10 +171,10 @@ A task is complete when:
 - Never commit secrets (API keys, passwords, tokens, credentials). Load them from the environment or a secrets manager, and keep any local `.env` files in `.gitignore`. Do not log sensitive data.
 - Keep generated files, caches, virtual environments and runtime data out of Git. Every repo has a `.gitignore` (the template covers the common cases).
 - Generated files that must stay committed, such as graphify's `graphify-out/`, are marked `linguist-generated` in `.gitattributes` (the template does this for graphify), so GitHub's language statistics describe the code, not the output.
-- Audit dependencies for known vulnerabilities with `pip-audit`. Add it to the `lint` dependency group and run it as a `tox` environment, so CI fails on any known vulnerability.
-- Also run the audit on a weekly schedule in CI (the CI workflow's `schedule` trigger runs the full `tox`, the `minimum` environment included), so new vulnerabilities are caught even when the code has not changed.
+- Audit dependencies for known vulnerabilities with `pip-audit`. Add it to the `lint` dependency group and run it only in the `audit` `tox` environment. A repo with a second package audits it in an environment named `<name>-audit`, never as a step in another environment.
+- CI runs the audit on the weekly schedule and on manual runs, not on pushes and pull requests. A new advisory says nothing about the change being tested, so it must not block it, and new vulnerabilities are still caught when the code has not changed.
 - Keep dependencies current with Renovate. Every repo has a `renovate.json` extending the shared preset (`github>markjamie/dev-standards//renovate/default`), and the Renovate GitHub app installed. The preset raises vulnerability fixes as soon as a fixed version exists and refreshes `uv.lock` weekly before the Monday audit; both merge themselves once CI passes. Major updates wait for review. Add repo-specific rules to the repo's own `renovate.json`, not the preset.
-- Triage audit failures rather than ignoring them: upgrade the dependency, or if no fix exists, suppress that specific advisory with a comment giving the reason and a review date.
+- Triage audit failures rather than ignoring them: upgrade the dependency, or if no fix exists, suppress that specific advisory (`--ignore-vuln <ID>` in the audit environment) with a comment giving the reason and a review date. Remove it once a fixed version is released.
 
 ## Documentation and versioning
 - Every repo has a `README.md` covering what it is, how to install it, a quick-start example, and how to set up the dev environment and run `tox`. Keep it and any API documentation accurate.

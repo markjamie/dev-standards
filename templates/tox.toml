@@ -52,5 +52,7 @@ commands = [["interrogate", "src"]]
 
 [env.audit]
 description = "Known-vulnerability audit of dependencies"
+# CI runs this weekly, not on pushes and pull requests. If an advisory has no fixed
+# release, add "--ignore-vuln", "<ID>" with the reason and a review date in a comment.
 dependency_groups = ["lint"]
 commands = [["pip-audit"]]
