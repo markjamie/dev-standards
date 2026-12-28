@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import Any
 
@@ -133,11 +134,15 @@ def _skip_env(workflow: str) -> str:
     return setting.split(":", 1)[1].strip()
 
 
-def test_pushes_and_pull_requests_skip_the_minimum_run() -> None:
-    # It repeats the whole test suite; the weekly schedule and a manual run
-    # still include it, so the lower bounds are checked every week.
+def test_pushes_and_pull_requests_skip_the_weekly_environments() -> None:
+    # The minimum run repeats the whole test suite, and an audit fails when an
+    # advisory is published rather than when the code changes. The weekly
+    # schedule and a manual run still include both.
     expression = _skip_env(TEMPLATE)
-    assert "'^minimum$'" in expression
+    skip = re.compile(expression.split("'")[-2])
+    environments = ["3.12", "lint", "web", "minimum", "audit", "web-audit"]
+    skipped = [name for name in environments if skip.match(name)]
+    assert skipped == ["minimum", "audit", "web-audit"]
     assert "github.event_name == 'schedule'" in expression
     assert "github.event_name == 'workflow_dispatch'" in expression
     # An empty string is falsy in GitHub expressions, so `cond && ''` would
@@ -152,7 +157,7 @@ def test_additions_keep_the_skip_on_the_tox_step() -> None:
     )
 
 
-def test_own_ci_skips_minimum_like_the_template() -> None:
+def test_own_ci_skips_the_same_environments_as_the_template() -> None:
     own = (
         Path(__file__).parent.parent / ".github/workflows/ci.yml"
     ).read_text(encoding="utf-8")

@@ -10,7 +10,7 @@ Shared development standards and tooling config. Read [STANDARDS.md](STANDARDS.m
 | `templates/.pre-commit-config.yaml` | ruff, pyright, interrogate hooks via `uv run` | Copied; replaced with `--force` |
 | `templates/AGENTS.md` | Canonical agent instructions; imports `STANDARDS.md` | Import added; repo rules kept |
 | `templates/CLAUDE.md` | One-line shim importing `AGENTS.md` for Claude Code | Created if missing |
-| `templates/.github/workflows/ci.yml` | Runs `tox` on push and PR without the `minimum` environment, and in full weekly | Replaced on every run, plus any services the repo declares in `[tool.dev-standards.ci]` |
+| `templates/.github/workflows/ci.yml` | Runs `tox` on push and PR without the `minimum` and audit environments, and in full weekly | Replaced on every run, plus any services the repo declares in `[tool.dev-standards.ci]` |
 | `templates/.gitignore` | Caches, environments, coverage output, secrets files | Merged |
 | `templates/.gitattributes` | Marks graphify's `graphify-out/` as generated, so GitHub's language bar ignores it | Merged |
 | `templates/CHANGELOG.md` | Empty Keep a Changelog file | Created if missing |
@@ -64,7 +64,7 @@ What needs judgement is left to you and listed under `ACTION NEEDED`:
   `noqa`, or give the reason in `AGENTS.md` (naming the rule code there clears it);
 - a pre-commit config that differs from the template, or a `tox.toml` that changes or
   drops a template setting (adding environments and listing them in `env_list` is
-  fine, and comments and layout are not compared);
+  fine, as is `--ignore-vuln <ID>` in `audit`; comments and layout are not compared);
 - `setup.py`, `setup.cfg` or setuptools-scm settings that hatchling does not read;
 - an existing `AGENTS.md` whose own rules now repeat or contradict `STANDARDS.md`.
 

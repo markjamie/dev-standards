@@ -9,7 +9,7 @@ import tomllib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from devstandards import dependency_groups, line_merge, ruff_config
 from devstandards.layout import (
@@ -61,6 +61,9 @@ TOX_FILE = "tox.toml"
 # The parts of tox.toml a repo may extend: it adds environments and lists them.
 TOX_ENV_LIST = "env_list"
 TOX_ENVS = "env"
+# STANDARDS.md lets a repo ignore an advisory that has no fixed release yet.
+TOX_AUDIT_ENV = "audit"
+IGNORE_ADVISORY = "--ignore-vuln"
 
 
 @dataclass(frozen=True)
@@ -268,7 +271,8 @@ def tox_departures(
     """Return the template settings a repo's tox config changes or drops.
 
     A repo may add its own environments and append them to env_list, so only
-    what the template sets is compared. Comments and layout are not.
+    what the template sets is compared. Comments and layout are not. It may
+    also ignore named advisories in the audit environment.
     """
     departures = [
         key
@@ -276,6 +280,9 @@ def tox_departures(
         if key not in (TOX_ENV_LIST, TOX_ENVS) and repo.get(key) != value
     ]
     repo_envs = lookup_table(repo, TOX_ENVS)
+    if TOX_AUDIT_ENV in repo_envs:
+        audit = lookup_table(repo_envs, TOX_AUDIT_ENV)
+        repo_envs = {**repo_envs, TOX_AUDIT_ENV: _without_ignores(audit)}
     departures += [
         f"{TOX_ENVS}.{name}"
         for name, settings in lookup_table(template, TOX_ENVS).items()
@@ -286,6 +293,19 @@ def tox_departures(
     ):
         departures.append(TOX_ENV_LIST)
     return departures
+
+
+def _without_ignores(audit: dict[str, Any]) -> dict[str, Any]:
+    """Return the audit environment without its named advisory ignores."""
+    commands = cast("list[list[str]]", audit.get("commands", []))
+    return {**audit, "commands": [_drop_ignores(line) for line in commands]}
+
+
+def _drop_ignores(command: list[str]) -> list[str]:
+    """Return a command without its trailing --ignore-vuln <ID> pairs."""
+    while command[-2:-1] == [IGNORE_ADVISORY]:
+        command = command[:-2]
+    return command
 
 
 def _tox_gaps(text: str, template_text: str, remedy: str) -> Iterator[str]:
